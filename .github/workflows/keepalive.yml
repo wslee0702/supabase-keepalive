@@ -26,7 +26,22 @@ jobs:
             exit 1
           fi
 
-      # ── 프로젝트 2 추가 예시 (복사해서 쓰세요) ────────────────────────────
+      # ── 프로젝트 2: Rosetta Menu ──────────────────────────────────────────
+      - name: Ping · Rosetta Menu
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "${{ secrets.SUPABASE_ROSETTA_URL }}/rest/v1/restaurants?limit=1&select=id" \
+            -H "apikey: ${{ secrets.SUPABASE_ROSETTA_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ROSETTA_KEY }}")
+          echo "Rosetta Menu → HTTP $STATUS"
+          if [ "$STATUS" = "200" ]; then
+            echo "✅ Active"
+          else
+            echo "❌ Unexpected status — check Supabase dashboard"
+            exit 1
+          fi
+
+      # ── 프로젝트 추가 예시 (복사해서 쓰세요) ─────────────────────────────
       # - name: Ping · My Other Project
       #   run: |
       #     STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
