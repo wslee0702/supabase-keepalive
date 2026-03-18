@@ -1,0 +1,37 @@
+name: Supabase Keepalive
+
+# 5일마다 자동 실행 + 수동 실행 가능
+on:
+  schedule:
+    - cron: '0 9 */5 * *'   # 매 5일 오전 9시 UTC (= 한국 오후 6시)
+  workflow_dispatch:          # GitHub Actions 탭에서 수동 실행 가능
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+
+    steps:
+      # ── 프로젝트 1: Sudoku Heaven ─────────────────────────────────────────
+      - name: Ping · Sudoku Heaven
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "${{ secrets.SUPABASE_SUDOKU_URL }}/rest/v1/scores?limit=1&select=id" \
+            -H "apikey: ${{ secrets.SUPABASE_SUDOKU_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SUDOKU_KEY }}")
+          echo "Sudoku Heaven → HTTP $STATUS"
+          if [ "$STATUS" = "200" ]; then
+            echo "✅ Active"
+          else
+            echo "❌ Unexpected status — check Supabase dashboard"
+            exit 1
+          fi
+
+      # ── 프로젝트 2 추가 예시 (복사해서 쓰세요) ────────────────────────────
+      # - name: Ping · My Other Project
+      #   run: |
+      #     STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+      #       "${{ secrets.SUPABASE_OTHER_URL }}/rest/v1/<테이블명>?limit=1&select=id" \
+      #       -H "apikey: ${{ secrets.SUPABASE_OTHER_KEY }}" \
+      #       -H "Authorization: Bearer ${{ secrets.SUPABASE_OTHER_KEY }}")
+      #     echo "Other Project → HTTP $STATUS"
+      #     [ "$STATUS" = "200" ] && echo "✅ Active" || { echo "❌ Failed"; exit 1; }
