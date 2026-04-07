@@ -11,30 +11,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # ── 프로젝트 1: Sudoku Heaven ─────────────────────────────────────────
-      - name: Ping · Sudoku Heaven
-        id: sudoku
-        continue-on-error: true
-        run: |
-          RESPONSE=$(curl -s --max-time 30 -w "\n%{http_code}" \
-            "${{ secrets.SUPABASE_SUDOKU_URL }}/rest/v1/scores?limit=1&select=id" \
-            -H "apikey: ${{ secrets.SUPABASE_SUDOKU_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SUDOKU_KEY }}")
-          STATUS=$(echo "$RESPONSE" | tail -1)
-          BODY=$(echo "$RESPONSE" | sed '$d')
-          echo "Sudoku Heaven → HTTP $STATUS"
-          if [ "$STATUS" = "200" ]; then
-            echo "✅ Active"
-          else
-            echo "❌ Unexpected status — response body:"
-            echo "$BODY"
-            exit 1
-          fi
-
-      # ── 프로젝트 2: Rosetta Menu ──────────────────────────────────────────
+      # ── 프로젝트 1: Rosetta Menu ──────────────────────────────────────────
       - name: Ping · Rosetta Menu
-        id: rosetta
-        continue-on-error: true
         run: |
           RESPONSE=$(curl -s --max-time 30 -w "\n%{http_code}" \
             "${{ secrets.SUPABASE_ROSETTA_URL }}/rest/v1/restaurants?limit=1&select=id" \
@@ -51,12 +29,6 @@ jobs:
             exit 1
           fi
 
-      # ── 결과 확인 ─────────────────────────────────────────────────────────
-      - name: Check results
-        if: steps.sudoku.outcome == 'failure' || steps.rosetta.outcome == 'failure'
-        run: |
-          echo "❌ One or more pings failed — check logs above"
-          exit 1
 
       # ── 프로젝트 추가 예시 (복사해서 쓰세요) ─────────────────────────────
       # - name: Ping · My Other Project
